@@ -15,6 +15,7 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  error?: string;
 }
 
 const errorResponseSchema = Schema.Struct({ error: Schema.String });
@@ -31,7 +32,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const composerRef = useRef<HTMLTextAreaElement>(null);
 
   const submit = async () => {
@@ -39,8 +39,9 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
     if (!content || loading) {
       return;
     }
+    const history = messages.at(-1)?.error ? messages.slice(0, -2) : messages;
     const nextMessages: Message[] = [
-      ...messages,
+      ...history,
       { content, id: crypto.randomUUID(), role: "user" },
     ];
     const assistantId = crypto.randomUUID();
@@ -50,7 +51,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
     ]);
     setInput("");
     setLoading(true);
-    setError("");
     try {
       const response = await fetch("/api/chat", {
         body: JSON.stringify({
@@ -81,12 +81,18 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
         ]);
       }
     } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Debate request failed."
-      );
-      setMessages(messages);
+      setMessages([
+        ...nextMessages,
+        {
+          content: "",
+          error:
+            requestError instanceof Error
+              ? requestError.message
+              : "Debate request failed.",
+          id: assistantId,
+          role: "assistant",
+        },
+      ]);
       setInput(content);
     } finally {
       setLoading(false);
@@ -124,14 +130,23 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
                   <div className="mb-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
                     {message.role === "user" ? "You" : "Apolog"}
                   </div>
-                  {message.role === "assistant" && message.content ? (
+                  {message.error ? (
+                    <p
+                      className="text-sm leading-7 font-medium text-red-700 dark:text-red-300"
+                      role="alert"
+                    >
+                      {message.error}
+                    </p>
+                  ) : message.role === "assistant" && message.content ? (
                     <AssistantMessage content={message.content} />
                   ) : (
                     <div className="text-sm leading-7 whitespace-pre-wrap">
                       {message.content || "Thinking through the evidence…"}
                     </div>
                   )}
-                  {message.role === "assistant" && message.content ? (
+                  {message.role === "assistant" &&
+                  message.content &&
+                  !message.error ? (
                     <button
                       className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
                       onClick={() =>
@@ -181,14 +196,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
             <FiArrowUp aria-hidden="true" />
           </Button>
         </div>
-        {error ? (
-          <p
-            role="alert"
-            className="mt-3 text-sm font-medium text-red-700 dark:text-red-300"
-          >
-            {error}
-          </p>
-        ) : null}
         <p className="mt-3 text-xs text-[var(--muted)]">
           AI can be wrong. Follow the visible sources and verify important
           claims.
