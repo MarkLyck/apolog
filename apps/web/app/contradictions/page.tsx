@@ -1,4 +1,5 @@
 import { api } from "@apolog/backend/api";
+import { collectionRegistry } from "@apolog/shared";
 import { fetchQuery } from "convex/nextjs";
 import type { Metadata } from "next";
 
@@ -40,10 +41,8 @@ export default async function Page({
   return (
     <>
       <PageIntro
+        {...collectionRegistry.contradictions.page}
         corpusKey={corpusKey}
-        description="Compare the passages and see which conflicts are direct, which require interpretation, and why the difference matters."
-        eyebrow="Claim against claim"
-        title="Where the accounts pull apart."
       />
       <section className="page-container" aria-label="Collection results">
         <CollectionSearch

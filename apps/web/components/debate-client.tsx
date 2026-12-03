@@ -6,16 +6,10 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import type { SyntheticEvent } from "react";
 import { useRef, useState } from "react";
-import {
-  FiArrowRight,
-  FiArrowUp,
-  FiBookOpen,
-  FiCopy,
-  FiMessageCircle,
-  FiUser,
-} from "react-icons/fi";
+import { FiArrowUp, FiCopy, FiUser } from "react-icons/fi";
 
 import { AssistantMessage } from "./assistant-message";
+import { DebateEmptyState, DebateStatus } from "./debate-panels";
 
 interface Message {
   id: string;
@@ -23,11 +17,6 @@ interface Message {
   content: string;
 }
 
-const prompts = [
-  "How should I respond to a global flood claim?",
-  "What makes a contradiction more than a translation difference?",
-  "How can I discuss morality without attacking believers?",
-];
 const errorResponseSchema = Schema.Struct({ error: Schema.String });
 
 async function responseError(response: Response): Promise<string> {
@@ -111,43 +100,15 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
 
   return (
     <div className="debate-shell">
-      <div className="debate-status">
-        <FiBookOpen aria-hidden="true" />
-        Active library:{" "}
-        <strong className="text-[var(--ink)]">
-          {corpusKey === "bible" ? "Bible" : "Quran"}
-        </strong>
-        <span className="ml-2">
-          · Conversations are not saved. Reloading clears them.
-        </span>
-      </div>
+      <DebateStatus corpusKey={corpusKey} />
       <div className="min-h-[28rem] p-5 sm:p-7">
         {messages.length === 0 ? (
-          <div className="debate-empty">
-            <span className="grid size-14 place-items-center rounded-2xl bg-[var(--surface-strong)] text-2xl text-[var(--accent-strong)]">
-              <FiMessageCircle aria-hidden="true" />
-            </span>
-            <h2 className="text-3xl">Build a clear, sourced response.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)]">
-              Ask about a claim or paste an argument. The response starts
-              concise, then preserves reasoning and caveats.
-            </p>
-            <div className="mt-8 grid w-full gap-3 sm:grid-cols-3">
-              {prompts.map((prompt) => (
-                <button
-                  className="debate-prompt"
-                  key={prompt}
-                  onClick={() => {
-                    setInput(prompt);
-                    composerRef.current?.focus();
-                  }}
-                  type="button"
-                >
-                  {prompt} <FiArrowRight aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </div>
+          <DebateEmptyState
+            onPrompt={(prompt) => {
+              setInput(prompt);
+              composerRef.current?.focus();
+            }}
+          />
         ) : (
           <ol className="mx-auto grid max-w-3xl gap-6">
             {messages.map((message) => (
