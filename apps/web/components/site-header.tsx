@@ -2,12 +2,14 @@
 
 import { corpusFromSearch, withCorpus } from "@apolog/shared";
 import type { CorpusKey } from "@apolog/shared";
+import { ClientThemeProvider } from "@wrksz/themes/client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { FiMenu } from "react-icons/fi";
 
 import { primaryNavigationLinks } from "@/lib/public-routes";
+import { themeConfig } from "@/lib/theme";
 
 import { CorpusSwitch } from "./corpus-switch";
 import { SearchPalette } from "./search-palette";
@@ -70,8 +72,12 @@ export function SiteHeader() {
     requestAnimationFrame(() => searchTriggerRef.current?.focus());
   }, []);
 
+  // The provider writes its store in a mount effect, a sync update that
+  // makes React client-render any Suspense boundary under it that is still
+  // hydrating. Keeping it here, with no boundary beneath it, stops the route's
+  // loading.tsx fallback from replacing server-rendered pages after load.
   return (
-    <>
+    <ClientThemeProvider {...themeConfig}>
       <header data-landing={pathname === "/"} className="site-header">
         <div className="site-header-row">
           <Link
@@ -139,6 +145,6 @@ export function SiteHeader() {
         onClose={closeSearch}
         onToggle={toggleSearch}
       />
-    </>
+    </ClientThemeProvider>
   );
 }
