@@ -6,28 +6,18 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import type { SyntheticEvent } from "react";
 import { useRef, useState } from "react";
-import {
-  FiArrowRight,
-  FiArrowUp,
-  FiBookOpen,
-  FiCopy,
-  FiMessageCircle,
-  FiUser,
-} from "react-icons/fi";
+import { FiArrowUp, FiCopy, FiUser } from "react-icons/fi";
 
 import { AssistantMessage } from "./assistant-message";
+import { DebateEmptyState, DebateStatus } from "./debate-panels";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  error?: string;
 }
 
-const prompts = [
-  "How should I respond to a global flood claim?",
-  "What makes a contradiction more than a translation difference?",
-  "How can I discuss morality without attacking believers?",
-];
 const errorResponseSchema = Schema.Struct({ error: Schema.String });
 
 async function responseError(response: Response): Promise<string> {
@@ -42,7 +32,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const composerRef = useRef<HTMLTextAreaElement>(null);
 
   const submit = async () => {
@@ -50,8 +39,9 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
     if (!content || loading) {
       return;
     }
+    const history = messages.at(-1)?.error ? messages.slice(0, -2) : messages;
     const nextMessages: Message[] = [
-      ...messages,
+      ...history,
       { content, id: crypto.randomUUID(), role: "user" },
     ];
     const assistantId = crypto.randomUUID();
@@ -61,7 +51,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
     ]);
     setInput("");
     setLoading(true);
-    setError("");
     try {
       const response = await fetch("/api/chat", {
         body: JSON.stringify({
@@ -92,12 +81,17 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
         ]);
       }
     } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Debate request failed."
-      );
-      setMessages(messages);
+      setMessages([
+        ...nextMessages,
+        {
+          content: "",
+          error:
+            (requestError instanceof Error && requestError.message) ||
+            "Debate request failed.",
+          id: assistantId,
+          role: "assistant",
+        },
+      ]);
       setInput(content);
     } finally {
       setLoading(false);
@@ -111,43 +105,15 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
 
   return (
     <div className="debate-shell">
-      <div className="debate-status">
-        <FiBookOpen aria-hidden="true" />
-        Active library:{" "}
-        <strong className="text-[var(--ink)]">
-          {corpusKey === "bible" ? "Bible" : "Quran"}
-        </strong>
-        <span className="ml-2">
-          · Conversations are not saved. Reloading clears them.
-        </span>
-      </div>
+      <DebateStatus corpusKey={corpusKey} />
       <div className="min-h-[28rem] p-5 sm:p-7">
         {messages.length === 0 ? (
-          <div className="debate-empty">
-            <span className="grid size-14 place-items-center rounded-2xl bg-[var(--surface-strong)] text-2xl text-[var(--accent-strong)]">
-              <FiMessageCircle aria-hidden="true" />
-            </span>
-            <h2 className="text-3xl">Build a clear, sourced response.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted)]">
-              Ask about a claim or paste an argument. The response starts
-              concise, then preserves reasoning and caveats.
-            </p>
-            <div className="mt-8 grid w-full gap-3 sm:grid-cols-3">
-              {prompts.map((prompt) => (
-                <button
-                  className="debate-prompt"
-                  key={prompt}
-                  onClick={() => {
-                    setInput(prompt);
-                    composerRef.current?.focus();
-                  }}
-                  type="button"
-                >
-                  {prompt} <FiArrowRight aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </div>
+          <DebateEmptyState
+            onPrompt={(prompt) => {
+              setInput(prompt);
+              composerRef.current?.focus();
+            }}
+          />
         ) : (
           <ol className="mx-auto grid max-w-3xl gap-6">
             {messages.map((message) => (
@@ -163,14 +129,23 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
                   <div className="mb-1 text-xs font-bold tracking-wide text-[var(--muted)] uppercase">
                     {message.role === "user" ? "You" : "Apolog"}
                   </div>
-                  {message.role === "assistant" && message.content ? (
+                  {message.error ? (
+                    <p
+                      className="text-sm leading-7 font-medium text-red-700 dark:text-red-300"
+                      role="alert"
+                    >
+                      {message.error}
+                    </p>
+                  ) : message.role === "assistant" && message.content ? (
                     <AssistantMessage content={message.content} />
                   ) : (
                     <div className="text-sm leading-7 whitespace-pre-wrap">
                       {message.content || "Thinking through the evidence…"}
                     </div>
                   )}
-                  {message.role === "assistant" && message.content ? (
+                  {message.role === "assistant" &&
+                  message.content &&
+                  !message.error ? (
                     <button
                       className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
                       onClick={() =>
@@ -220,14 +195,6 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
             <FiArrowUp aria-hidden="true" />
           </Button>
         </div>
-        {error ? (
-          <p
-            role="alert"
-            className="mt-3 text-sm font-medium text-red-700 dark:text-red-300"
-          >
-            {error}
-          </p>
-        ) : null}
         <p className="mt-3 text-xs text-[var(--muted)]">
           AI can be wrong. Follow the visible sources and verify important
           claims.

@@ -1,7 +1,10 @@
 import { collectionRegistry } from "@apolog/shared";
 import type { CollectionKey } from "@apolog/shared";
+import { cn } from "cnfast";
 
 import { AdminListHeading } from "./admin-list-heading";
+import { ContradictionAssessmentGuide } from "./contradiction-assessment";
+import { DebateEmptyState, DebateStatus } from "./debate-panels";
 import { PageIntro } from "./page-intro";
 
 function Skeleton({ className = "" }: { className?: string }) {
@@ -13,26 +16,20 @@ export function CollectionLoading({
 }: {
   collectionKey: CollectionKey;
 }) {
-  const copy =
-    collectionKey === "contradictions"
-      ? {
-          eyebrow: "Claim against claim",
-          title: "Where the accounts pull apart.",
-          description:
-            "Compare the precise claims, their passage references, the point of conflict, and the strongest common reconciliation.",
-        }
-      : collectionRegistry[collectionKey].page;
   return (
     <div aria-busy="true">
-      <PageIntro {...copy} />
+      <PageIntro {...collectionRegistry[collectionKey].page} />
       <section className="page-container" aria-label="Loading collection">
         <div className="collection-search" aria-hidden="true">
           <Skeleton className="collection-query h-[46px]" />
           {collectionKey === "contradictions" ? null : (
-            <Skeleton className="collection-sort h-[46px] w-44" />
+            <Skeleton className="collection-sort h-11 w-44" />
           )}
-          <Skeleton className="h-[46px] w-28" />
+          <Skeleton className="h-11 w-28" />
         </div>
+        {collectionKey === "contradictions" ? (
+          <ContradictionAssessmentGuide />
+        ) : null}
         <div className="collection-results">
           <output>Loading results…</output>
         </div>
@@ -44,7 +41,16 @@ export function CollectionLoading({
           }
         >
           {[0, 1, 2, 3, 4, 5].map((item) => (
-            <Skeleton className="h-80 rounded-2xl" key={item} />
+            <Skeleton
+              className={cn(
+                "rounded-2xl",
+                // The rendered card height at each breakpoint.
+                collectionKey === "contradictions"
+                  ? "h-[342px] sm:h-[304px] md:h-[358px] lg:h-[304px]"
+                  : "h-[328px] sm:h-[290px] md:h-[344px]"
+              )}
+              key={item}
+            />
           ))}
         </div>
       </section>
@@ -53,22 +59,31 @@ export function CollectionLoading({
 }
 
 export function ArticleLoading() {
+  // Mirrors ArticleDetailPage's header. Bars are sized in lines of the real
+  // type so they match the typical title and summary at every breakpoint.
   return (
     <div className="article-reader page-container" aria-busy="true">
       <header className="reader-header">
         <div className="reader-heading">
-          <output className="text-sm text-[var(--muted)]">
-            Loading article…
-          </output>
-          <Skeleton className="mt-8 h-4 w-64 sm:mt-10" />
-          <Skeleton className="mt-4 h-24 max-w-4xl" />
-          <Skeleton className="mt-4 h-16 max-w-3xl sm:mt-5" />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <output className="text-sm font-medium text-[var(--muted)]">
+              Loading article…
+            </output>
+          </div>
+          <div className="mt-8 text-xs sm:mt-10">
+            <Skeleton className="h-[1lh] w-64" />
+          </div>
+          <div className="reader-title mt-4">
+            <Skeleton className="h-[2lh] sm:h-[1lh] lg:h-[2lh]" />
+          </div>
+          <div className="reader-summary mt-4 sm:mt-5">
+            <Skeleton className="h-[2lh] sm:h-[1lh]" />
+          </div>
         </div>
       </header>
-      <Skeleton className="mt-8 h-20" />
-      <div className="grid gap-8 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
+      <div className="grid items-start gap-8 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
         <Skeleton className="h-96" />
-        <Skeleton className="h-64" />
+        <Skeleton className="h-60 lg:h-[17rem]" />
       </div>
     </div>
   );
@@ -134,12 +149,11 @@ export function DebateLoading() {
         title="Good questions start a conversation."
       />
       <section className="page-container debate-page" aria-busy="true">
+        <output className="sr-only">Loading conversation…</output>
         <div className="debate-shell">
-          <div className="debate-status">
-            <output>Loading conversation…</output>
-          </div>
+          <DebateStatus corpusKey={null} />
           <div className="min-h-[28rem] p-5 sm:p-7">
-            <Skeleton className="mx-auto mt-12 h-56 max-w-xl" />
+            <DebateEmptyState />
           </div>
           <Skeleton className="m-5 h-28" />
         </div>

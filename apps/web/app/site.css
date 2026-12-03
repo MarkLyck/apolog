@@ -370,13 +370,13 @@ select option {
   border-bottom: 1px solid var(--line);
 }
 
-.reader-header h1 {
+.reader-title {
   max-width: 900px;
   font-size: clamp(36px, 4.3vw, 58px);
   line-height: 1.1;
 }
 
-.reader-header > div > p {
+.reader-summary {
   max-width: 800px;
   font-size: 17px;
   line-height: 1.6;
@@ -669,7 +669,7 @@ select option {
   .reader-header {
     padding-bottom: 28px;
   }
-  .reader-header > div > p {
+  .reader-summary {
     font-size: 15px;
   }
   .reader-details {

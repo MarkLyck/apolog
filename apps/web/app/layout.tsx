@@ -1,4 +1,4 @@
-import { ThemeProvider } from "@wrksz/themes/next";
+import { ThemeScript } from "@wrksz/themes/script";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteConfig } from "@/lib/site";
+import { themeConfig } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -59,32 +60,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider
-          defaultTheme="light"
-          disableTransitionOnChange
-          storage="hybrid"
-          storageKey="apolog-theme"
+        <ThemeScript {...themeConfig} />
+        <a
+          className="fixed top-3 left-3 z-[60] -translate-y-20 border border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-sm font-bold text-[var(--ink)] focus:translate-y-0"
+          href="#main-content"
         >
-          <a
-            className="fixed top-3 left-3 z-[60] -translate-y-20 border border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-sm font-bold text-[var(--ink)] focus:translate-y-0"
-            href="#main-content"
-          >
-            Skip to content
-          </a>
-          <Suspense
-            fallback={
-              <div className="site-header" aria-hidden="true">
-                <div className="site-header-row" />
-              </div>
-            }
-          >
-            <SiteHeader />
-          </Suspense>
-          <main id="main-content">{children}</main>
-          <Suspense>
-            <SiteFooter />
-          </Suspense>
-        </ThemeProvider>
+          Skip to content
+        </a>
+        <Suspense
+          fallback={
+            <div className="site-header" aria-hidden="true">
+              <div className="site-header-row" />
+            </div>
+          }
+        >
+          <SiteHeader />
+        </Suspense>
+        <main id="main-content">{children}</main>
+        <Suspense>
+          <SiteFooter />
+        </Suspense>
       </body>
     </html>
   );

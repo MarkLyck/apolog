@@ -13,6 +13,12 @@ export const collectionRegistry = {
     description: "Structured claim-against-claim comparisons.",
     href: "/contradictions",
     label: "Contradictions",
+    page: {
+      description:
+        "Compare the passages and see which conflicts are direct, which require interpretation, and why the difference matters.",
+      eyebrow: "Claim against claim",
+      title: "Where the accounts pull apart.",
+    },
   },
   debunked: {
     cardLabel: "Claim review",

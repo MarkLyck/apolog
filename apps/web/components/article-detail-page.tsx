@@ -69,10 +69,8 @@ export async function ArticleDetailPage({
               <FiClock aria-hidden="true" /> {article.readingMinutes} min read
             </span>
           </div>
-          <h1 className="mt-4 max-w-4xl text-4xl leading-[1.08] text-pretty sm:text-5xl lg:text-6xl">
-            {article.title}
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--muted)] sm:mt-5 sm:text-xl">
+          <h1 className="reader-title mt-4 text-pretty">{article.title}</h1>
+          <p className="reader-summary mt-4 text-[var(--muted)] sm:mt-5">
             {article.summary}
           </p>
           {activePlacement.collectionKey === "contradictions" && (
