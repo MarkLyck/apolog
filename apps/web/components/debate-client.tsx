@@ -86,9 +86,8 @@ export function DebateClient({ corpusKey }: { corpusKey: CorpusKey }) {
         {
           content: "",
           error:
-            requestError instanceof Error
-              ? requestError.message
-              : "Debate request failed.",
+            (requestError instanceof Error && requestError.message) ||
+            "Debate request failed.",
           id: assistantId,
           role: "assistant",
         },

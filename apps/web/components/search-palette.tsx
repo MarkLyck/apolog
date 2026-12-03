@@ -185,7 +185,12 @@ export function SearchPalette({
             </p>
           ) : null}
           {search.status === "success" && search.results.length === 0 ? (
-            <p className="p-6 text-sm text-[var(--muted)]">
+            <p
+              className={cn(
+                "p-6 text-sm text-[var(--muted)] transition-opacity",
+                search.stale && "opacity-60"
+              )}
+            >
               No matches yet. Try a broader term such as “flood,” “dating,” or
               “war.”
             </p>
