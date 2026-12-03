@@ -2,6 +2,7 @@
 
 import { corpusFromSearch, withCorpus } from "@apolog/shared";
 import type { ArticleListItem } from "@apolog/shared";
+import { cn } from "cnfast";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -13,7 +14,7 @@ type SearchState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "success"; results: ArticleListItem[] };
+  | { status: "success"; results: ArticleListItem[]; stale: boolean };
 
 export function SearchPalette({
   isOpen,
@@ -66,7 +67,11 @@ export function SearchPalette({
     }
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      setSearch({ status: "loading" });
+      setSearch((current) =>
+        current.status === "success"
+          ? { ...current, stale: true }
+          : { status: "loading" }
+      );
       try {
         const [response, { parseArticleListResponse }] = await Promise.all([
           fetch(
@@ -83,7 +88,11 @@ export function SearchPalette({
           throw new Error("Search returned an invalid response");
         }
         if (!controller.signal.aborted) {
-          setSearch({ results: resultsPayload, status: "success" });
+          setSearch({
+            results: resultsPayload,
+            stale: false,
+            status: "success",
+          });
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -138,7 +147,14 @@ export function SearchPalette({
             <FiX aria-hidden="true" />
           </button>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-3" id="search-results">
+        <div
+          aria-busy={
+            search.status === "loading" ||
+            (search.status === "success" && search.stale)
+          }
+          className="h-[min(60vh,28rem)] overflow-y-auto p-3"
+          id="search-results"
+        >
           {query.trim().length < 2 ? (
             <div className="p-2">
               <p className="px-3 py-2 text-xs font-bold tracking-[0.18em] text-[var(--muted)] uppercase">
@@ -177,7 +193,10 @@ export function SearchPalette({
           {search.status === "success"
             ? search.results.map((result) => (
                 <Link
-                  className="block rounded-xl p-4 hover:bg-[var(--surface)] focus:bg-[var(--surface)] focus:outline-none"
+                  className={cn(
+                    "block rounded-xl p-4 transition-opacity hover:bg-[var(--surface)] focus:bg-[var(--surface)] focus:outline-none",
+                    search.stale && "opacity-60"
+                  )}
                   href={withCorpus(
                     `/articles/${result.slug}?from=${result.collectionKey}`,
                     corpusKey
