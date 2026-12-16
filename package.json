@@ -30,19 +30,19 @@
     "contradictions:refresh": "bun apps/ingest/src/refresh-contradictions.ts"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.87.0",
-    "@types/bun": "1.4.2",
-    "concurrently": "10.0.5",
-    "convex": "1.46.0",
-    "dotenv-cli": "11.0.0",
-    "knip": "6.40.0",
-    "oxfmt": "0.72.0",
-    "oxlint": "1.87.0",
-    "react-doctor": "0.9.17",
-    "sharp": "0.35.5",
-    "turbo": "2.11.7",
+    "@oxlint/plugins": "1.98.0",
+    "@types/bun": "1.4.5",
+    "concurrently": "10.1.0",
+    "convex": "1.51.2",
+    "dotenv-cli": "11.1.0",
+    "knip": "6.56.2",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "react-doctor": "0.9.23",
+    "sharp": "0.35.6",
+    "turbo": "2.11.16",
     "typescript": "7.0.2",
-    "ultracite": "7.12.4"
+    "ultracite": "8.3.2"
   },
   "packageManager": "bun@1.4.2"
 }
